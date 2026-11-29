@@ -2044,21 +2044,23 @@ function ReportsView({ badges, exporting, onEditPatient, onExport, patient, refN
           <div className="patient-avatar large">
             <UserRound size={38} />
           </div>
-          <div>
+          <div className="patient-summary__identity">
             <h2>{patient.name}</h2>
             <p>{patient.diagnosis}</p>
           </div>
-          <div className="metric-card">
-            <strong>{sessions.length}</strong>
-            <span>sessões</span>
-          </div>
-          <div className="metric-card">
-            <strong>{badges.length}</strong>
-            <span>cartas</span>
-          </div>
-          <div className="metric-card">
-            <strong>{accuracy}%</strong>
-            <span>evolução</span>
+          <div className="patient-summary__metrics">
+            <div className="metric-card">
+              <strong>{sessions.length}</strong>
+              <span>sessões</span>
+            </div>
+            <div className="metric-card">
+              <strong>{badges.length}</strong>
+              <span>cartas</span>
+            </div>
+            <div className="metric-card">
+              <strong>{accuracy}%</strong>
+              <span>evolução</span>
+            </div>
           </div>
         </div>
 
@@ -2081,17 +2083,21 @@ function ReportsView({ badges, exporting, onEditPatient, onExport, patient, refN
             <h2>Emblemas colecionáveis</h2>
             <div className="badge-grid">
               {badges.length ? (
-                badges.map((badge, index) => (
-                  <img
-                    src={badge.image}
-                    alt={badge.name}
-                    decoding="async"
-                    loading="lazy"
-                    width={416}
-                    height={520}
-                    key={`${badge.id}-${index}`}
-                  />
-                ))
+                badges.map((badge, index) => {
+                  const currentBadge = getBadge(badge.id) ?? badge
+
+                  return (
+                    <img
+                      src={currentBadge.image}
+                      alt={badge.name}
+                      decoding="async"
+                      loading="lazy"
+                      width={416}
+                      height={520}
+                      key={`${badge.id}-${index}`}
+                    />
+                  )
+                })
               ) : (
                 <p className="muted">As cartas da Roxy aparecem aqui quando um exercício é concluído.</p>
               )}
