@@ -19,6 +19,7 @@ import {
   Mail,
   Mic,
   MessageCircle,
+  Mouse,
   PlayCircle,
   PlusCircle,
   Radio,
@@ -1090,6 +1091,19 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
           </p>
         </div>
       </section>
+
+      {authMode === 'landing' && (
+        <button
+          aria-label="Rolar até os planos do Roxy"
+          className="plans-scroll-cue"
+          type="button"
+          onClick={() => document.querySelector('#planos')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        >
+          <span>Conheça os planos</span>
+          <Mouse size={23} aria-hidden="true" />
+          <i aria-hidden="true" />
+        </button>
+      )}
 
       <section className="pricing-section" id="planos" aria-labelledby="pricing-title">
         <div className="pricing-heading">

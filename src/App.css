@@ -3301,6 +3301,46 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .certificate-field input[type="file"] { padding: 9px; }
 .certificate-field small { color: #746d7e; }
 
+.plans-scroll-cue {
+  position: relative;
+  width: max-content;
+  min-height: 72px;
+  z-index: 2;
+  margin: -30px auto 0;
+  padding: 8px 26px 18px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  color: var(--roxy-purple);
+  background: rgba(255,255,255,.78);
+  border: 1px solid #dcd1e8;
+  border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(55,37,82,.1);
+  backdrop-filter: blur(10px);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.plans-scroll-cue:hover,
+.plans-scroll-cue:focus-visible { transform: translateY(3px); box-shadow: 0 9px 22px rgba(55,37,82,.14); }
+.plans-scroll-cue span { font-size: 14px; font-weight: 800; letter-spacing: .02em; }
+.plans-scroll-cue svg { animation: plans-scroll-bounce 1.7s ease-in-out infinite; }
+.plans-scroll-cue i {
+  position: absolute;
+  bottom: 9px;
+  width: 4px;
+  height: 4px;
+  background: var(--roxy-purple);
+  border-radius: 50%;
+  animation: plans-scroll-dot 1.7s ease-in-out infinite;
+}
+@keyframes plans-scroll-bounce {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+@keyframes plans-scroll-dot {
+  0%,100% { opacity: .25; transform: translateY(-2px); }
+  50% { opacity: 1; transform: translateY(4px); }
+}
+
 .pricing-section {
   width: min(100%,1120px);
   margin: 72px auto 10px;
@@ -3417,6 +3457,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .auth-nav button, .auth-nav a { padding: 0 9px; font-size: 12px; }
   .auth-card { padding: 30px 22px; }
   .brand-stage { display: none; }
+  .plans-scroll-cue { margin-top: -18px; margin-bottom: 0; }
   .pricing-section { margin-top: 50px; }
   .pricing-heading { margin-bottom: 22px; }
   .pricing-heading h2 { font-size: 29px; }
@@ -3424,6 +3465,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .pricing-description { min-height: 0; }
   .selected-plan-summary { grid-template-columns: 1fr; }
   .selected-plan-summary button { grid-column: 1; grid-row: auto; justify-self: start; padding: 5px 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plans-scroll-cue svg,
+  .plans-scroll-cue i { animation: none; }
 }
 
 
