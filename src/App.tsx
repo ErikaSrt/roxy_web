@@ -51,6 +51,7 @@ const emptyProfessional: Professional = {
 const emptyPatient: Patient = {
   id: '',
   name: '',
+  photoUrl: '',
   birthDate: '',
   guardians: '',
   phone: '',
@@ -806,6 +807,8 @@ interface AuthScreenProps {
 
 function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: AuthScreenProps) {
   const [profile, setProfile] = useState<Professional>(professional ?? emptyProfessional)
+  const [loginEmail, setLoginEmail] = useState('')
+  const [loginPassword, setLoginPassword] = useState('')
   const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual' | 'education'>('annual')
   const [enrollmentCertificate, setEnrollmentCertificate] = useState('')
   const [certificateError, setCertificateError] = useState('')
@@ -942,7 +945,16 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
               </div>
               <label>
                 Endereço de e-mail
-                <input defaultValue={professional?.email ?? ''} placeholder="exemplo@roxy.com" />
+                <input
+                  autoComplete="off"
+                  data-1p-ignore
+                  data-lpignore="true"
+                  name="roxy-login-email"
+                  placeholder="exemplo@roxy.com"
+                  type="email"
+                  value={loginEmail}
+                  onChange={(event) => setLoginEmail(event.target.value)}
+                />
               </label>
               <button className="primary-button" onClick={onLogin}>
                 Entrar
@@ -958,11 +970,28 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
               <img className="auth-logo" src={ROXY_LOGO} alt="Logo Roxy" width={384} height={384} decoding="async" />
               <label>
                 Email
-                <input defaultValue={professional?.email ?? 'helena@fono.com'} />
+                <input
+                  autoComplete="off"
+                  data-1p-ignore
+                  data-lpignore="true"
+                  name="roxy-email-access"
+                  placeholder="seu@email.com"
+                  type="email"
+                  value={loginEmail}
+                  onChange={(event) => setLoginEmail(event.target.value)}
+                />
               </label>
               <label>
                 Senha
-                <input type="password" defaultValue="1234567890" />
+                <input
+                  autoComplete="new-password"
+                  data-1p-ignore
+                  data-lpignore="true"
+                  name="roxy-access-key"
+                  type="password"
+                  value={loginPassword}
+                  onChange={(event) => setLoginPassword(event.target.value)}
+                />
               </label>
               <button className="primary-button" onClick={onLogin}>
                 Entrar
@@ -1567,7 +1596,7 @@ function DashboardView({
               patientStats.map(({ patient, progress, lastSession, nextExercise, audioCount, sessionCount }) => (
                 <div className={patient.id === selectedPatientId ? 'dashboard-patient active' : 'dashboard-patient'} key={patient.id}>
                   <div className="patient-avatar">
-                    <UserRound size={24} />
+                    {patient.photoUrl ? <img src={patient.photoUrl} alt={`Foto de ${patient.name}`} /> : <UserRound size={24} />}
                   </div>
                   <div className="dashboard-patient-copy">
                     <button onClick={() => onOpenPatient(patient)}>{patient.name}</button>
@@ -1683,7 +1712,7 @@ function PatientsView({
           filteredPatients.map((patient) => (
             <article className="patient-row" key={patient.id}>
               <div className="patient-avatar">
-                <UserRound size={25} />
+                {patient.photoUrl ? <img src={patient.photoUrl} alt={`Foto de ${patient.name}`} /> : <UserRound size={25} />}
               </div>
               <div>
                 <h2>{patient.name}</h2>
@@ -1726,6 +1755,7 @@ function PatientForm({ initialPatient, onCancel, onSave }: PatientFormProps) {
       createdAt: new Date().toISOString(),
     }),
   )
+  const [photoError, setPhotoError] = useState('')
 
   function updateField(field: keyof Patient, value: string) {
     setPatient((current) => ({ ...current, [field]: value }))
@@ -1745,15 +1775,57 @@ function PatientForm({ initialPatient, onCancel, onSave }: PatientFormProps) {
     onSave(patient)
   }
 
+  function handlePatientPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      setPhotoError('Escolha uma imagem em PNG, JPG ou WebP.')
+      event.target.value = ''
+      return
+    }
+
+    if (file.size > 3 * 1024 * 1024) {
+      setPhotoError('A foto deve ter no máximo 3 MB.')
+      event.target.value = ''
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = () => {
+      setPatient((current) => ({ ...current, photoUrl: String(reader.result) }))
+      setPhotoError('')
+    }
+    reader.onerror = () => setPhotoError('Não foi possível carregar essa foto.')
+    reader.readAsDataURL(file)
+  }
+
   return (
     <form className="panel form-panel" onSubmit={submit}>
       <div className="photo-line">
         <div className="photo-placeholder">
-          <UserRound size={40} />
+          {patient.photoUrl ? <img src={patient.photoUrl} alt={`Foto de ${patient.name || 'paciente'}`} /> : <UserRound size={40} />}
         </div>
-        <div>
+        <div className="patient-photo-copy">
           <h2>Foto do Paciente</h2>
-          <p>Clique futuramente para enviar uma foto ou usar um avatar padrão.</p>
+          <p>Adicione uma foto para facilitar a identificação no acompanhamento.</p>
+          <div className="profile-photo-actions">
+            <label className="photo-upload-button">
+              <Images size={17} /> {patient.photoUrl ? 'Trocar foto' : 'Escolher foto'}
+              <input accept="image/png,image/jpeg,image/webp" type="file" onChange={handlePatientPhoto} />
+            </label>
+            {patient.photoUrl && (
+              <button
+                aria-label="Remover foto do paciente"
+                className="photo-remove-button"
+                type="button"
+                onClick={() => setPatient((current) => ({ ...current, photoUrl: '' }))}
+              >
+                <Trash2 size={17} /> Remover
+              </button>
+            )}
+          </div>
+          {photoError && <small className="photo-error" role="alert">{photoError}</small>}
         </div>
       </div>
 
@@ -2186,7 +2258,7 @@ function ReportsView({ badges, exporting, onEditPatient, onExport, patient, refN
       <div className="report-document" ref={refNode}>
         <div className="patient-summary panel">
           <div className="patient-avatar large">
-            <UserRound size={38} />
+            {patient.photoUrl ? <img src={patient.photoUrl} alt={`Foto de ${patient.name}`} /> : <UserRound size={38} />}
           </div>
           <div className="patient-summary__identity">
             <h2>{patient.name}</h2>

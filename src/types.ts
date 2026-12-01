@@ -23,6 +23,7 @@ export interface Professional {
 export interface Patient {
   id: string
   name: string
+  photoUrl?: string
   birthDate: string
   guardians: string
   phone: string
