@@ -805,6 +805,9 @@ interface AuthScreenProps {
 
 function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: AuthScreenProps) {
   const [profile, setProfile] = useState<Professional>(professional ?? emptyProfessional)
+  const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual' | 'education'>('annual')
+  const [enrollmentCertificate, setEnrollmentCertificate] = useState('')
+  const [certificateError, setCertificateError] = useState('')
   const [contactDialog, setContactDialog] = useState<'support' | 'about' | 'consultant' | null>(null)
   const [legalDialog, setLegalDialog] = useState<'terms' | 'privacy' | null>(null)
   const [photoError, setPhotoError] = useState('')
@@ -823,7 +826,43 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
 
   function submitProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    if (selectedPlan === 'education' && !enrollmentCertificate) {
+      setCertificateError('Envie um comprovante de matrícula válido para solicitar o plano educacional.')
+      return
+    }
+
     onCreate(profile)
+  }
+
+  function choosePlan(plan: 'monthly' | 'annual' | 'education') {
+    setSelectedPlan(plan)
+    setCertificateError('')
+    setAuthMode('create')
+    window.requestAnimationFrame(() => {
+      document.querySelector('.auth-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+  }
+
+  function handleEnrollmentCertificate(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    const acceptedTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
+    if (!acceptedTypes.includes(file.type)) {
+      setCertificateError('Envie o comprovante em PDF, PNG, JPG ou WebP.')
+      event.target.value = ''
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setCertificateError('O comprovante deve ter no máximo 5 MB.')
+      event.target.value = ''
+      return
+    }
+
+    setEnrollmentCertificate(file.name)
+    setCertificateError('')
   }
 
   function handleProfilePhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -936,6 +975,17 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
           {authMode === 'create' && (
             <form className="stack-form" onSubmit={submitProfile}>
               <h2>Criar conta profissional</h2>
+              <div className="selected-plan-summary" aria-live="polite">
+                <span>Plano selecionado</span>
+                <strong>
+                  {selectedPlan === 'monthly' && 'Profissional mensal · R$ 69,90/mês'}
+                  {selectedPlan === 'annual' && 'Profissional anual · R$ 699/ano'}
+                  {selectedPlan === 'education' && 'Educacional · Gratuito'}
+                </strong>
+                <button type="button" onClick={() => document.querySelector('#planos')?.scrollIntoView({ behavior: 'smooth' })}>
+                  Trocar plano
+                </button>
+              </div>
               <div className="profile-photo-field">
                 <div className="profile-photo-preview">
                   {profile.photoUrl ? (
@@ -1003,6 +1053,23 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
                   placeholder="(11) 99999-0000"
                 />
               </label>
+              {selectedPlan === 'education' && (
+                <label className="certificate-field">
+                  Comprovante de matrícula
+                  <span>Documento da graduação em Fonoaudiologia, emitido pela instituição de ensino.</span>
+                  <input
+                    accept="application/pdf,image/png,image/jpeg,image/webp"
+                    aria-describedby="certificate-help"
+                    required
+                    type="file"
+                    onChange={handleEnrollmentCertificate}
+                  />
+                  <small id="certificate-help">
+                    {enrollmentCertificate ? `Arquivo selecionado: ${enrollmentCertificate}` : 'PDF ou imagem de até 5 MB.'}
+                  </small>
+                  {certificateError && <small className="photo-error" role="alert">{certificateError}</small>}
+                </label>
+              )}
               <button className="primary-button" type="submit">
                 Salvar e Entrar
               </button>
@@ -1022,6 +1089,64 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
             {' '}da Roxy.
           </p>
         </div>
+      </section>
+
+      <section className="pricing-section" id="planos" aria-labelledby="pricing-title">
+        <div className="pricing-heading">
+          <span>Planos Roxy</span>
+          <h2 id="pricing-title">Escolha como cuidar e evoluir</h2>
+          <p>Todos os planos dão acesso ao acompanhamento clínico, exercícios e prontuários digitais.</p>
+        </div>
+
+        <div className="pricing-grid">
+          <article className={`pricing-card ${selectedPlan === 'monthly' ? 'selected' : ''}`}>
+            <span className="pricing-icon"><CalendarDays size={23} /></span>
+            <p className="pricing-eyebrow">Profissional mensal</p>
+            <h3><span>R$</span> 69,90 <small>/mês</small></h3>
+            <p className="pricing-description">Flexibilidade para começar e cancelar quando precisar.</p>
+            <ul>
+              <li><Check size={17} /> Gestão de pacientes e sessões</li>
+              <li><Check size={17} /> Exercícios e recompensas Roxy</li>
+              <li><Check size={17} /> Relatórios, PDF e áudios salvos</li>
+            </ul>
+            <button className="ghost-button" type="button" onClick={() => choosePlan('monthly')}>
+              Escolher mensal
+            </button>
+          </article>
+
+          <article className={`pricing-card pricing-card-featured ${selectedPlan === 'annual' ? 'selected' : ''}`}>
+            <span className="pricing-badge">Melhor custo-benefício</span>
+            <span className="pricing-icon"><Award size={23} /></span>
+            <p className="pricing-eyebrow">Profissional anual</p>
+            <h3><span>R$</span> 699 <small>/ano</small></h3>
+            <p className="pricing-equivalent">Equivale a R$ 58,25/mês</p>
+            <p className="pricing-description">Economize R$ 139,80 — o equivalente a dois meses.</p>
+            <ul>
+              <li><Check size={17} /> Tudo do plano mensal</li>
+              <li><Check size={17} /> Preço protegido por 12 meses</li>
+              <li><Check size={17} /> Prioridade nas novidades do Roxy</li>
+            </ul>
+            <button className="primary-button" type="button" onClick={() => choosePlan('annual')}>
+              Escolher anual
+            </button>
+          </article>
+
+          <article className={`pricing-card pricing-card-education ${selectedPlan === 'education' ? 'selected' : ''}`}>
+            <span className="pricing-icon"><BookOpen size={23} /></span>
+            <p className="pricing-eyebrow">Educacional</p>
+            <h3>Gratuito</h3>
+            <p className="pricing-description">Para estudantes de Fonoaudiologia aprenderem com uma ferramenta clínica real.</p>
+            <ul>
+              <li><Check size={17} /> Acesso durante a graduação</li>
+              <li><Check size={17} /> Exercícios e prontuários de estudo</li>
+              <li><Check size={17} /> Certificado de matrícula obrigatório</li>
+            </ul>
+            <button className="ghost-button" type="button" onClick={() => choosePlan('education')}>
+              Solicitar acesso educacional
+            </button>
+          </article>
+        </div>
+        <p className="pricing-note">O plano educacional exige validação do comprovante de matrícula e renovação periódica.</p>
       </section>
 
       {contactDialog && (
