@@ -9,6 +9,7 @@ import {
   BarChart3,
   CalendarDays,
   Check,
+  ChevronDown,
   Download,
   FileText,
   Gamepad2,
@@ -19,7 +20,6 @@ import {
   Mail,
   Mic,
   MessageCircle,
-  Mouse,
   PlayCircle,
   PlusCircle,
   Radio,
@@ -809,6 +809,7 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
   const [profile, setProfile] = useState<Professional>(professional ?? emptyProfessional)
   const [loginEmail, setLoginEmail] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
+  const [showPlanCue, setShowPlanCue] = useState(true)
   const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual' | 'education'>('annual')
   const [enrollmentCertificate, setEnrollmentCertificate] = useState('')
   const [certificateError, setCertificateError] = useState('')
@@ -907,6 +908,15 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
     document.addEventListener('keydown', closeOnEscape)
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [contactDialog, legalDialog])
+
+  useEffect(() => {
+    if (authMode !== 'landing') return
+
+    const updatePlanCue = () => setShowPlanCue(window.scrollY < 160)
+    updatePlanCue()
+    window.addEventListener('scroll', updatePlanCue, { passive: true })
+    return () => window.removeEventListener('scroll', updatePlanCue)
+  }, [authMode])
 
   return (
     <main className="auth-page">
@@ -1121,16 +1131,17 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
         </div>
       </section>
 
-      {authMode === 'landing' && (
+      {authMode === 'landing' && showPlanCue && (
         <button
           aria-label="Rolar até os planos do Roxy"
           className="plans-scroll-cue"
           type="button"
-          onClick={() => document.querySelector('#planos')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          onClick={() => {
+            setShowPlanCue(false)
+            document.querySelector('#planos')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }}
         >
-          <span>Conheça os planos</span>
-          <Mouse size={23} aria-hidden="true" />
-          <i aria-hidden="true" />
+          <ChevronDown size={28} aria-hidden="true" />
         </button>
       )}
 

@@ -3309,43 +3309,28 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .certificate-field small { color: #746d7e; }
 
 .plans-scroll-cue {
-  position: relative;
-  width: max-content;
-  min-height: 72px;
-  z-index: 2;
-  margin: -30px auto 0;
-  padding: 8px 26px 18px;
+  position: fixed;
+  right: clamp(16px,3vw,38px);
+  bottom: clamp(20px,4vw,38px);
+  z-index: 20;
+  width: 50px;
+  height: 50px;
+  padding: 0;
   display: grid;
-  justify-items: center;
-  gap: 5px;
-  color: var(--roxy-purple);
-  background: rgba(255,255,255,.78);
-  border: 1px solid #dcd1e8;
-  border-radius: 999px;
-  box-shadow: 0 12px 30px rgba(55,37,82,.1);
-  backdrop-filter: blur(10px);
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg,var(--roxy-purple),#8d5de2);
+  border: 2px solid rgba(255,255,255,.9);
+  border-radius: 50%;
+  box-shadow: 0 12px 28px rgba(84,42,139,.3);
   transition: transform .2s ease, box-shadow .2s ease;
+  animation: plans-scroll-bounce 1.8s ease-in-out infinite;
 }
 .plans-scroll-cue:hover,
-.plans-scroll-cue:focus-visible { transform: translateY(3px); box-shadow: 0 9px 22px rgba(55,37,82,.14); }
-.plans-scroll-cue span { font-size: 14px; font-weight: 800; letter-spacing: .02em; }
-.plans-scroll-cue svg { animation: plans-scroll-bounce 1.7s ease-in-out infinite; }
-.plans-scroll-cue i {
-  position: absolute;
-  bottom: 9px;
-  width: 4px;
-  height: 4px;
-  background: var(--roxy-purple);
-  border-radius: 50%;
-  animation: plans-scroll-dot 1.7s ease-in-out infinite;
-}
+.plans-scroll-cue:focus-visible { transform: scale(1.08); box-shadow: 0 15px 34px rgba(84,42,139,.38); }
 @keyframes plans-scroll-bounce {
   0%,100% { transform: translateY(0); }
-  50% { transform: translateY(5px); }
-}
-@keyframes plans-scroll-dot {
-  0%,100% { opacity: .25; transform: translateY(-2px); }
-  50% { opacity: 1; transform: translateY(4px); }
+  50% { transform: translateY(7px); }
 }
 
 .pricing-section {
@@ -3469,7 +3454,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .patient-photo-copy h2 { font-size: 19px; }
   .patient-photo-copy p { font-size: 14px; line-height: 1.45; }
   .patient-photo-copy .profile-photo-actions { margin-top: 10px; }
-  .plans-scroll-cue { margin-top: -18px; margin-bottom: 0; }
+  .plans-scroll-cue { width: 46px; height: 46px; right: 14px; bottom: 18px; }
   .pricing-section { margin-top: 50px; }
   .pricing-heading { margin-bottom: 22px; }
   .pricing-heading h2 { font-size: 29px; }
@@ -3480,8 +3465,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plans-scroll-cue svg,
-  .plans-scroll-cue i { animation: none; }
+  .plans-scroll-cue { animation: none; }
 }
 
 
