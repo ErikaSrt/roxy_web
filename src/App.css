@@ -3290,6 +3290,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .auth-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg,var(--roxy-purple),var(--roxy-blue),var(--roxy-yellow)); border-radius: 8px 8px 0 0; }
 .auth-card h2 { color: var(--roxy-ink); font-size: 25px; }
 .auth-card input { min-height: 46px; background: #f8f7fb; border: 1px solid #ded8e8; border-radius: 7px; }
+.email-login-form { display: grid; gap: 14px; }
+.email-login-form label { gap: 7px; }
+.email-login-form input[aria-invalid="true"] { border-color: #d94f61; box-shadow: 0 0 0 3px rgba(217,79,97,.1); }
+.login-field-error { margin: -5px 0 0; color: #b62f43; font-size: 14px; line-height: 1.4; }
 
 .selected-plan-summary {
   display: grid;

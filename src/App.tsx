@@ -809,6 +809,7 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
   const [profile, setProfile] = useState<Professional>(professional ?? emptyProfessional)
   const [loginEmail, setLoginEmail] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
+  const [loginError, setLoginError] = useState('')
   const [showPlanCue, setShowPlanCue] = useState(true)
   const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual' | 'education'>('annual')
   const [enrollmentCertificate, setEnrollmentCertificate] = useState('')
@@ -838,6 +839,24 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
     }
 
     onCreate(profile)
+  }
+
+  function submitEmailLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const normalizedEmail = loginEmail.trim()
+
+    if (!normalizedEmail) {
+      setLoginError('Informe seu e-mail para entrar no Roxy.')
+      return
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setLoginError('Digite um endereço de e-mail válido.')
+      return
+    }
+
+    setLoginError('')
+    onLogin()
   }
 
   function choosePlan(plan: 'monthly' | 'annual' | 'education') {
@@ -953,22 +972,31 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
                 ou
                 <span />
               </div>
-              <label>
-                Endereço de e-mail
-                <input
-                  autoComplete="off"
-                  data-1p-ignore
-                  data-lpignore="true"
-                  name="roxy-login-email"
-                  placeholder="exemplo@roxy.com"
-                  type="email"
-                  value={loginEmail}
-                  onChange={(event) => setLoginEmail(event.target.value)}
-                />
-              </label>
-              <button className="primary-button" onClick={onLogin}>
-                Entrar
-              </button>
+              <form className="email-login-form" noValidate onSubmit={submitEmailLogin}>
+                <label>
+                  Endereço de e-mail
+                  <input
+                    aria-describedby={loginError ? 'login-email-error' : undefined}
+                    aria-invalid={Boolean(loginError)}
+                    autoComplete="off"
+                    data-1p-ignore
+                    data-lpignore="true"
+                    name="roxy-login-email"
+                    placeholder="exemplo@roxy.com"
+                    required
+                    type="email"
+                    value={loginEmail}
+                    onChange={(event) => {
+                      setLoginEmail(event.target.value)
+                      if (loginError) setLoginError('')
+                    }}
+                  />
+                </label>
+                {loginError && <p className="login-field-error" id="login-email-error" role="alert">{loginError}</p>}
+                <button className="primary-button" type="submit">
+                  Entrar
+                </button>
+              </form>
               <button className="ghost-button" onClick={() => setAuthMode('create')}>
                 Criar Conta
               </button>
@@ -976,11 +1004,13 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
           )}
 
           {authMode === 'email' && (
-            <>
+            <form className="email-login-form" noValidate onSubmit={submitEmailLogin}>
               <img className="auth-logo" src={ROXY_LOGO} alt="Logo Roxy" width={384} height={384} decoding="async" />
               <label>
                 Email
                 <input
+                  aria-describedby={loginError ? 'login-email-mode-error' : undefined}
+                  aria-invalid={Boolean(loginError)}
                   autoComplete="off"
                   data-1p-ignore
                   data-lpignore="true"
@@ -988,9 +1018,13 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
                   placeholder="seu@email.com"
                   type="email"
                   value={loginEmail}
-                  onChange={(event) => setLoginEmail(event.target.value)}
+                  onChange={(event) => {
+                    setLoginEmail(event.target.value)
+                    if (loginError) setLoginError('')
+                  }}
                 />
               </label>
+              {loginError && <p className="login-field-error" id="login-email-mode-error" role="alert">{loginError}</p>}
               <label>
                 Senha
                 <input
@@ -1003,13 +1037,13 @@ function AuthScreen({ authMode, professional, setAuthMode, onCreate, onLogin }: 
                   onChange={(event) => setLoginPassword(event.target.value)}
                 />
               </label>
-              <button className="primary-button" onClick={onLogin}>
+              <button className="primary-button" type="submit">
                 Entrar
               </button>
-              <button className="ghost-button" onClick={() => setAuthMode('create')}>
+              <button className="ghost-button" type="button" onClick={() => setAuthMode('create')}>
                 Criar Conta
               </button>
-            </>
+            </form>
           )}
 
           {authMode === 'create' && (
