@@ -3207,7 +3207,34 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   box-shadow: 0 14px 34px rgba(62,42,90,.09);
 }
 .prompt-ribbon { display: inline-block; margin-bottom: 12px; padding: 6px 10px; color: var(--roxy-purple); background: #eee4f8; border-radius: 999px; font-size: 10px; font-weight: 850; text-transform: uppercase; }
-.prompt-visual { min-height: 178px; display: grid; place-items: center; margin-bottom: 14px; color: var(--roxy-ink); background: #f7f4fb; border: 1px dashed #cbb4e2; border-radius: 8px; font-size: clamp(30px,5vw,50px); font-weight: 850; }
+.prompt-visual {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+  width: min(100%,260px);
+  min-height: 0;
+  padding: clamp(16px,4vw,24px);
+  overflow: hidden;
+  color: var(--roxy-ink);
+  background: #f7f4fb;
+  border: 1px dashed #cbb4e2;
+  border-radius: 8px;
+  font-size: clamp(28px,5vw,48px);
+  font-weight: 850;
+  line-height: 1.08;
+}
+.prompt-visual-label { max-width: 100%; overflow-wrap: anywhere; }
+.prompt-visual--nomeie-imagem { grid-template-rows: 1fr auto; gap: 10px; }
+.prompt-visual--nomeie-imagem .prompt-emoji { font-size: clamp(72px,12vw,108px); line-height: 1; }
+.prompt-visual--nomeie-imagem .prompt-visual-label { font-size: clamp(18px,3vw,24px); letter-spacing: .05em; }
+.prompt-visual--complete-frase {
+  aspect-ratio: auto;
+  width: min(100%,420px);
+  min-height: 132px;
+  padding: 20px 24px;
+}
+.prompt-visual--complete-frase .prompt-visual-label { font-size: clamp(22px,4vw,36px); line-height: 1.16; }
 .mic-button { width: 68px; height: 68px; margin: 10px auto; color: #fff; background: var(--roxy-purple); border: 5px solid #eee4f8; border-radius: 50%; box-shadow: 0 8px 20px rgba(111,45,189,.22); }
 .mic-button.recording { background: var(--roxy-red); animation: roxy-pulse 1.2s infinite; }
 @keyframes roxy-pulse { 50% { box-shadow: 0 0 0 12px rgba(217,88,101,.12); } }

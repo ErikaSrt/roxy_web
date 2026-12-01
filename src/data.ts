@@ -114,10 +114,10 @@ export const exercises: Exercise[] = [
     clinicalGoal: 'Vocabulário expressivo e acesso lexical.', accent: '#7d69dc',
     badgeId: 'explorador-palavras', badgeLabel: 'Carta Roxy: explorador de palavras', mode: 'voice',
     prompts: [
-      { id: 'nomear-1', title: 'Borboleta', instruction: 'Diga o nome e uma característica.', visualLabel: 'BORBOLETA' },
-      { id: 'nomear-2', title: 'Bicicleta', instruction: 'Nomeie e diga para que serve.', visualLabel: 'BICICLETA' },
-      { id: 'nomear-3', title: 'Elefante', instruction: 'Nomeie e imite seu som.', visualLabel: 'ELEFANTE' },
-      { id: 'nomear-4', title: 'Janela', instruction: 'Nomeie e use a palavra em uma frase.', visualLabel: 'JANELA' },
+      { id: 'nomear-1', title: 'Borboleta', instruction: 'Diga o nome e uma característica.', visualLabel: 'BORBOLETA', visualEmoji: '🦋' },
+      { id: 'nomear-2', title: 'Bicicleta', instruction: 'Nomeie e diga para que serve.', visualLabel: 'BICICLETA', visualEmoji: '🚲' },
+      { id: 'nomear-3', title: 'Elefante', instruction: 'Nomeie e imite seu som.', visualLabel: 'ELEFANTE', visualEmoji: '🐘' },
+      { id: 'nomear-4', title: 'Janela', instruction: 'Nomeie e use a palavra em uma frase.', visualLabel: 'JANELA', visualEmoji: '🪟' },
     ],
   },
   {

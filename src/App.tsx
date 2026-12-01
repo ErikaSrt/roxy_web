@@ -1832,8 +1832,13 @@ function PracticeView({
         <div className="practice-main">
           <div className="prompt-card" style={{ '--accent': exercise.accent } as React.CSSProperties}>
             <span className="prompt-ribbon">Card da vez</span>
-            <div className="prompt-visual">
-              <span>{currentPrompt.visualLabel}</span>
+            <div className={`prompt-visual prompt-visual--${exercise.id}`}>
+              {currentPrompt.visualEmoji && (
+                <span aria-hidden="true" className="prompt-emoji">
+                  {currentPrompt.visualEmoji}
+                </span>
+              )}
+              <span className="prompt-visual-label">{currentPrompt.visualLabel}</span>
             </div>
             <h2>{currentPrompt.title}</h2>
             <p>{currentPrompt.instruction}</p>

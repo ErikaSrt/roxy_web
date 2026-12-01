@@ -38,6 +38,7 @@ export interface ExercisePrompt {
   title: string
   instruction: string
   visualLabel: string
+  visualEmoji?: string
   helper?: string
   options?: string[]
   correctOption?: string
